@@ -90,7 +90,7 @@ rm -rf $RPM_BUILD_ROOT
 %files
 %defattr(-,root,root,-)
 # INSTALL not bundled
-%doc LICENSE README TODO PROTOCOLS
+%doc LICENSE LICENSE.BSD README TODO PROTOCOLS
 %doc ChangeLog
 %doc aprx.conf aprx-complex.conf
 %doc doc/aprx-manual.pdf
