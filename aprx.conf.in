@@ -105,6 +105,12 @@ pidfile @VARRUN@/aprx.pid
 #
 rflog @VARLOG@/aprx-rf.log
 
+# emergencylog defines a file that gets one line for every Mic-E packet
+# with the "Emergency" status heard on the radio (at most one per station
+# every 10 minutes).  The event always goes to the aprxlog as well.
+#
+#emergencylog @VARLOG@/aprx-emergency.log
+
 # aprxlog defines a rotatable file into which most important 
 # events on APRS-IS connection are logged, namely connects and
 # disconnects.  The host system can rotate it at any time without

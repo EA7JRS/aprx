@@ -73,7 +73,7 @@ OBJSAPRX=	aprx.o ttyreader.o ax25.o aprsis.o beacon.o config.o	\
 		cellmalloc.o historydb.o keyhash.o parse_aprs.o		\
 		dupecheck.o  kiss.o interface.o pbuf.o digipeater.o	\
 		valgrind.o filter.o dprsgw.o  crc.o  agwpesocket.o	\
-		netresolver.o timercmp.o #ssl.o
+		netresolver.o timercmp.o ea7ext.o #ssl.o
 
 OBJSSTAT=	erlang.o aprx-stat.o aprxpolls.o valgrind.o timercmp.o
 
@@ -88,6 +88,12 @@ MAN=		$(MANAPRX) $(MANSTAT)
 
 .PHONY: 	all
 all:		$(PROGAPRX) $(PROGSTAT) man aprx.conf aprx-complex.conf
+
+# EA7JRS: tests of the fork's additions (ea7ext.c), no aprx needed
+.PHONY:		check
+check:		tests/test_ea7ext.c ea7ext.c ea7ext.h
+		$(CC) -Wall -Wextra -Werror -I. -o tests/test_ea7ext tests/test_ea7ext.c ea7ext.c
+		./tests/test_ea7ext tests
 
 valgrind:
 		@echo "Did you do 'make clean' before 'make valgrind' ?"

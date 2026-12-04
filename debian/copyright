@@ -2,9 +2,26 @@ Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: aprx
 Source: http://ham.zmailer.org/oh2mqk/aprx/
 
+Comment: Fork maintained by Manuel - EA7JRS, https://github.com/EA7JRS/aprx
+ The fork as a whole is distributed under the GNU GPL version 3 or later.
+ The original aprx files keep their 3-clause BSD licence and notices.
+
 Files: *
 Copyright: 2007-2014 Matti Aarnio, OH2MQK, <oh2mqk@sral.fi>
+           2014-2016 Kenneth W. Finnegan, W6KWF
+           2026 Manuel - EA7JRS (changes of the fork)
 License: BSD-3-Clause
+
+Files: ea7ext.c ea7ext.h tests/* .github/*
+Copyright: 2026 Manuel - EA7JRS
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in "/usr/share/common-licenses/GPL-3".
 
 Files: debian/*
 Copyright: 2014 Christopher Knadle <Chris.Knadle@coredump.us>

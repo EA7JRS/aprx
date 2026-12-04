@@ -1,0 +1,57 @@
+# aprx, fork EA7JRS - Copyright (C) 2026 Manuel - EA7JRS - GPL-3.0-or-later
+# Compila en Debian 13, pasa las pruebas de lo añadido en el fork y construye el paquete .deb.
+# Al publicar una release (o a mano con su etiqueta) adjunta el .deb.
+name: build
+
+on:
+    push:
+        branches: [master, main]
+    pull_request:
+    release:
+        types: [published]
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: "Release ya creada a la que adjuntar el .deb (p. ej. v2.9.1+ea7jrs3). Vacío = solo compilar"
+                required: false
+                default: ""
+
+permissions:
+    contents: write
+
+jobs:
+    debian13:
+        runs-on: ubuntu-latest
+        container: debian:trixie
+        steps:
+            - name: Herramientas
+              run: |
+                  apt-get update
+                  apt-get install -y --no-install-recommends git ca-certificates build-essential dpkg-dev debhelper fakeroot perl gh
+            - uses: actions/checkout@v4
+            - name: Compilar
+              run: ./configure && make
+            - name: Pruebas
+              run: make check
+            - name: El comprobador sobre los ejemplos
+              run: |
+                  ./aprx -C -f aprx.conf || test $? -eq 1
+                  ./aprx -C -f aprx-complex.conf || test $? -eq 1
+            - name: Paquete Debian
+              run: |
+                  make make-deb
+                  mkdir -p out && cp ../aprx_*.deb out/
+                  ls -l out
+                  dpkg-deb --info out/aprx_*.deb
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: aprx-debian13-amd64
+                  path: out/*.deb
+            - name: El .deb a la release
+              if: github.event_name == 'release' || inputs.tag != ''
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+              run: |
+                  git config --global --add safe.directory "$GITHUB_WORKSPACE"
+                  gh release upload "$TAG" out/*.deb --clobber

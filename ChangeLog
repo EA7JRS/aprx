@@ -1,3 +1,39 @@
+2026-12-04 Manuel - EA7JRS
+
+	* ea7ext.c, ea7ext.h, tests/test_ea7ext.c (new), Makefile.in:
+	    Additions taken from the rules of the APRS LoRa+ iGate, in plain C
+	    and with their own tests ("make check", 66 checks).
+
+	* aprsis.c:
+	    The "# logresp" answer of the server is read: the aprx log says
+	    whether the login was verified, and warns when it was not (the
+	    server then drops everything the station gates).
+	    Reconnection delay from 5 s doubling up to 5 minutes instead of a
+	    fixed 10 s; a verified login puts it back to 5 s.
+	    With -L the lines of the server were used as the printf format of
+	    aprxlog(): they are now passed as data.
+
+	* aprx.c, ea7ext.c:
+	    New option -C: checks the configuration file and exits (callsign,
+	    APRS-IS passcode, beacons, digipeater, logs).
+
+	* aprx.c, config.c, aprx.h:
+	    Mic-E packets with the "Emergency" status heard on the radio are
+	    written to the aprx log and to the new "emergencylog" file of
+	    <logging>, one line per station every 10 minutes.
+
+	* LICENSE, LICENSE.BSD, debian/copyright:
+	    The fork as a whole is now distributed under the GNU GPL version 3
+	    or later (LICENSE).  The original aprx code keeps its 3-clause BSD
+	    licence and notices (LICENSE.BSD); the files added by the fork
+	    (ea7ext.c, ea7ext.h, tests) are GPL-3.0-or-later.
+
+	* README.md, docs/: README in Spanish and English, manual of the fork
+	    and release notes.  .github/workflows/build.yml builds on Debian 13,
+	    runs the tests, makes the .deb and attaches it to the release.
+
+	* VERSION: v2.9.1+ea7jrs3.
+
 2026-11-15 Manuel - EA7JRS
 
 	* debian/aprx.default, debian/aprx.init:

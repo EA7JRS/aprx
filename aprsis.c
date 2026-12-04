@@ -11,6 +11,7 @@
 /* This code works only with single  aprsis-server  instance! */
 
 #include "aprx.h"
+#include "ea7ext.h"
 
 #ifndef DISABLE_IGATE
 
@@ -65,6 +66,8 @@ struct aprsis {
 	struct aprsis_host *H;
 	time_t next_reconnect;
 	time_t last_read;
+	int reconnect_delay;	/* EA7JRS: grows from 5 s to 5 min, back to 5 s after a verified login */
+	int verified;		/* EA7JRS: 1 verified, -1 unverified, 0 no answer to the login yet */
 	int wrbuf_len;
 	int wrbuf_cur;
 	int rdbuf_len;
@@ -125,8 +128,11 @@ static void aprsis_close(struct aprsis *A, const char *why)
 
 	A->wrbuf_len = 0;
 	A->wrbuf_cur = 0;
-	A->next_reconnect = tick.tv_sec + 10;
+	if (A->reconnect_delay < EA7_BACKOFF_MIN)
+		A->reconnect_delay = EA7_BACKOFF_MIN;
+	A->next_reconnect = tick.tv_sec + A->reconnect_delay;
 	A->last_read = tick.tv_sec;
+	A->verified = 0;
 
 	if (!A->H) {
 		return;		/* Not connected, nor defined.. */
@@ -276,6 +282,12 @@ static void aprsis_reconnect(struct aprsis *A) {
 
 	aprsis_close(A, "reconnect");
 
+	/* EA7JRS: each attempt doubles the wait for the next one (5 s to 5 min),
+	   so a server or a link in trouble is not hammered every 10 seconds.
+	   A verified login puts it back to 5 s. */
+	A->reconnect_delay = ea7_backoff_next(A->reconnect_delay);
+	A->next_reconnect = tick.tv_sec + A->reconnect_delay;
+
 	if (A->H == NULL) {
 		A->H = AISh[AIShindex=0];
 	} else {
@@ -420,8 +432,22 @@ static int aprsis_sockreadline(struct aprsis *A)
 				A->last_read = tick.tv_sec; /* Time stamp me ! */
 
 				if (log_aprsis)
-					aprxlog(A->rdline, A->rdlin_len,
-							">> %s:%s >> ", A->H->server_name, A->H->server_port);
+					aprxlog(">> %s:%s >> %s", A->H->server_name, A->H->server_port, A->rdline);
+
+				/* EA7JRS: how did the server take our login? */
+				if (A->rdline[0] == '#' && A->H && A->H->login) {
+					int lr = ea7_logresp(A->rdline, A->H->login);
+					if (lr > 0) {
+						A->verified = 1;
+						A->reconnect_delay = EA7_BACKOFF_MIN;
+						aprxlog("LOGIN APRSIS %s:%s verified as %s",
+							A->H->server_name, A->H->server_port, A->H->login);
+					} else if (lr < 0) {
+						A->verified = -1;
+						aprxlog("LOGIN APRSIS %s:%s UNVERIFIED as %s - the server drops what this station gates: check the passcode",
+							A->H->server_name, A->H->server_port, A->H->login);
+					}
+				}
 
 				/* Send the A->rdline content to main program */
 				c = send(aprsis_up, A->rdline, A->rdlin_len, 0);
@@ -721,10 +747,10 @@ static int aprsis_postpoll_(struct aprxpolls *app)
 					// if (i == 0); /* What ? */
 
 					if (log_aprsis)
-						aprxlog(A->wrbuf + A->wrbuf_cur,
-								(A->wrbuf_len - A->wrbuf_cur) -1,
-								"<< %s:%s << ", A->H->server_name,
-								A->H->server_port);
+						aprxlog("<< %s:%s << %.*s", A->H->server_name,
+								A->H->server_port,
+								(i > 2) ? i - 2 : 0,	/* without the CR LF */
+								A->wrbuf + A->wrbuf_cur);
 
 					A->wrbuf_cur += i;
 					if (A->wrbuf_cur >= A->wrbuf_len) {	/* Wrote all! */

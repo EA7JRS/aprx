@@ -252,6 +252,13 @@ static int logging_config(struct configfile *cf) {
 
 			rflogfile = strdup(param1);
 
+		} else if (strcmp(name, "emergencylog") == 0) {
+			if (debug)
+				printf("%s:%d: INFO: EMERGENCYLOG = '%s' '%s'\n",
+						cf->name, cf->linenum, param1, str);
+
+			emergencylogfile = strdup(param1);
+
 		} else if (strcmp(name, "pidfile") == 0) {
 			if (debug)
 				printf("%s:%d: INFO: PIDFILE = '%s' '%s'\n",
