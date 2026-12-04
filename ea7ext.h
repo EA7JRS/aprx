@@ -1,6 +1,7 @@
 /* **************************************************************** *
  *  APRX -- ea7ext.h -- Copyright (C) 2026 Manuel - EA7JRS          *
- *  Additions of the EA7JRS fork (see ea7ext.c).  3-clause BSD.     *
+ *  Additions of the EA7JRS fork (see ea7ext.c).                    *
+ *  GPL-3.0-or-later: see LICENSE.                                  *
  * **************************************************************** */
 #ifndef EA7EXT_H
 #define EA7EXT_H

@@ -6,9 +6,15 @@
  *                                                                  *
  *  ea7ext.c -- Copyright (C) 2026 Manuel - EA7JRS                  *
  *                                                                  *
+ *  This file is free software: you can redistribute it and/or      *
+ *  modify it under the terms of the GNU General Public License as  *
+ *  published by the Free Software Foundation, either version 3 of  *
+ *  the License, or (at your option) any later version.             *
+ *  See LICENSE.  (The original aprx files keep their 3-clause BSD  *
+ *  licence: see LICENSE.BSD.)                                      *
+ *                                                                  *
  *  Additions of the EA7JRS fork, taken from the rules of the       *
- *  APRS LoRa+ iGate (same author) and published here under the     *
- *  3-clause BSD licence of aprx (see LICENSE):                     *
+ *  APRS LoRa+ iGate (same author):                                 *
  *                                                                  *
  *   - APRS-IS session rules: the "# logresp" line of the server,   *
  *     reconnection delays and the passcode of a callsign.          *

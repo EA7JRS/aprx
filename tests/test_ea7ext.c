@@ -1,4 +1,4 @@
-/* APRX -- tests of ea7ext.c -- Copyright (C) 2026 Manuel - EA7JRS -- 3-clause BSD
+/* APRX -- tests of ea7ext.c -- Copyright (C) 2026 Manuel - EA7JRS -- GPL-3.0-or-later
  *   make check        (or:  cc -I. -o t tests/test_ea7ext.c ea7ext.c && ./t tests) */
 #include <stdio.h>
 #include <string.h>
