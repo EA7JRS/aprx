@@ -8,6 +8,7 @@
  *                                                                  *
  * **************************************************************** */
 #include "aprx.h"
+#include "ea7ext.h"
 
 /* Bits used only in the main program.. */
 #include <signal.h>
@@ -26,6 +27,7 @@ int debug;
 int verbout;
 int erlangout;
 const char *rflogfile;
+const char *emergencylogfile;	/* EA7JRS: Mic-E emergencies heard on the radio */
 const char *aprxlogfile;
 const char *mycall;
 float myloc_lat;
@@ -84,6 +86,8 @@ static void usage(void)
 	printf("    -d:  turn debug printout on, use to verify config file!\n");
 	printf("         twice: prints also interaction with aprs-is system..\n");
 	printf("    -L:  Log also all of APRS-IS traffic on relevant log.\n");
+	printf("    -C:  Check the configuration file, report what is wrong or worth\n");
+	printf("         a look, and exit (status 1 if there are errors).\n");
 	exit(64);		/* EX_USAGE */
 }
 
@@ -163,6 +167,7 @@ int main(int argc, char *const argv[])
 	const char *cfgfile = "/etc/aprx.conf";
 	const char *syslog_facility = "NONE";
 	int foreground = 0;
+	int checkonly = 0;
         int millis;
         int can_clear_timereset;
 
@@ -174,7 +179,7 @@ int main(int argc, char *const argv[])
         setvbuf(stdout, NULL, _IOLBF, BUFSIZ);
         setvbuf(stderr, NULL, _IOLBF, BUFSIZ);
 
-	while ((i = getopt(argc, argv, "def:hiLl:vV?")) != -1) {
+	while ((i = getopt(argc, argv, "Cdef:hiLl:vV?")) != -1) {
 		switch (i) {
 		case '?':
 		case 'h':
@@ -204,6 +209,9 @@ int main(int argc, char *const argv[])
 		case 'f':
 			cfgfile = optarg;
 			break;
+		case 'C':
+			checkonly = 1;
+			break;
                 case 'V':
                 	versionprint();
                 	break;
@@ -211,6 +219,9 @@ int main(int argc, char *const argv[])
 			break;
 		}
 	}
+
+	if (checkonly)		/* EA7JRS: reads the file on its own, opens no radio and no network */
+		exit(ea7_cfgcheck(cfgfile, stdout) ? 1 : 0);
 
 	interface_init(); // before any interface system and aprsis init !
 	erlang_init(syslog_facility);
@@ -640,8 +651,42 @@ void rfloghex(const char *portname, char direction, int discard, const uint8_t *
 {
 }
 
+/* EA7JRS: a Mic-E packet with the "Emergency" status heard on the radio goes
+   to the aprx log and, if configured, to its own file (one line per station
+   every 10 minutes), so that it is not lost among the normal traffic. */
+static void emergency_check(const char *portname, const char *tnc2buf, int tnc2len)
+{
+	char src[12];
+	const char *p;
+
+	if (!ea7_mice_emergency(tnc2buf, tnc2len, src, sizeof(src)))
+		return;
+	if (!ea7_emergency_is_new(src, time(NULL)))
+		return;
+	aprxlog("EMERGENCY Mic-E from %s heard on %s", src, portname);
+	if (emergencylogfile) {
+		FILE *fp = fopen(emergencylogfile, "a");
+		if (fp) {
+			char timebuf[60];
+			printtime(timebuf, sizeof(timebuf));
+			fprintf(fp, "%s %-9s EMERGENCY %s ", timebuf, portname, src);
+			for (p = tnc2buf; p < tnc2buf + tnc2len; p++) {
+				if (*p < 0x20 || *p > 0x7e)
+					fprintf(fp, "<0x%02x>", (unsigned char)*p);
+				else
+					fputc(*p, fp);
+			}
+			fputc('\n', fp);
+			fclose(fp);
+		}
+	}
+}
+
 void rflog(const char *portname, char direction, int discard, const char *tnc2buf, int tnc2len)
 {
+	if ((direction == 'R' || direction == 'd') && strcmp(portname, "APRSIS") != 0)
+		emergency_check(portname, tnc2buf, tnc2len);
+
 	if (rflogfile) {
 #if defined(HAVE_PTHREAD_CREATE) && defined(ENABLE_PTHREAD)
 		pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, NULL);

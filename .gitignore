@@ -25,3 +25,4 @@ debian/files
 *.o
 *.d
 
+tests/test_ea7ext

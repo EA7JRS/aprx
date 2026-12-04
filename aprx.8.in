@@ -131,6 +131,14 @@ on channel occupancy, alias "Erlang".
 These outputs are sent to STDOUT, which system operator may choose to log elsewere.
 This is independent if the "\-l" option below.
 .TP
+.B "\-C"
+Check the configuration file (the one given with "\-f", or the default),
+print what is wrong (ERROR), what is worth a look (WARNING, NOTE) and exit
+without opening any radio or network connection.
+The exit status is 1 when there are errors.
+It looks at the callsign, the APRS-IS passcode, the beacons (position,
+symbol, path), the digipeater and its transmitter, and the logs.
+.TP
 .BI "\-f " "@CFGFILE@"
 Configuration file, given path is built-in default, and can be overridden by the program runner.
 .TP
@@ -686,6 +694,13 @@ This has compiled-in default value of: \fCpidfile @VARRUN@/aprx.pid
 The
 .I rflog
 defines a rotatable file into which all RF-received packets are logged.
+There is no default.
+.IP "\fCemergencylog \fI@VARLOG@/aprx\-emergency.log\fR" 8em
+The
+.I emergencylog
+defines a file that gets one line for every Mic-E packet with the
+"Emergency" status heard on the radio, at most one per station every
+10 minutes.  The same event is always written to the aprxlog.
 There is no default.
 .IP "\fCaprxlog \fI@VARLOG@/aprx.log\fR" 8em
 The
